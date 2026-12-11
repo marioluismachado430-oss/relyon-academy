@@ -1010,9 +1010,9 @@ function pInicio(){
   }).join('');
   var areas = {};
   COURSES.forEach(function(c){ areas[c.area] = (areas[c.area]||0)+1; });
-  var areaCards = Object.keys(areas).map(function(a){ return '<a class="area-card" href="#/cursos" onclick="setFilt(\''+a+'\')"><div class="area-icon">'+svgIcon(a==='incendio'?'flame':a==='aeronautica'?'heli':a==='sobrevivencia'?'raft':a==='comunicacoes'?'link':a==='maritima'?'anchor':'check',{size:22})+'</div>'+'<h4>'+h(areaName(a))+'</h4><span>'+areas[a]+' curso(s)</span></a>'; }).join('');
+  var areaCards = Object.keys(areas).map(function(a,ai){ return '<a class="area-card" data-aos="fade-up" data-aos-delay="'+(ai*60)+'" href="#/cursos" onclick="setFilt(\''+a+'\')"><div class="area-icon">'+svgIcon(a==='incendio'?'flame':a==='aeronautica'?'heli':a==='sobrevivencia'?'raft':a==='comunicacoes'?'link':a==='maritima'?'anchor':'check',{size:22})+'</div>'+'<h4>'+h(areaName(a))+'</h4><span>'+areas[a]+' curso(s)</span></a>'; }).join('');
   var catalogo = COURSES.slice(0,4).map(courseCard).join('');
-  return '<section class="hero"><div class="hero-text"><span class="eyebrow">Plataforma de Instrutores</span>'+'<h1>Formação técnica em combate a incêndio, sobrevivência e emergências</h1>'+'<p>Trilhas com rastreabilidade normativa completa: cada tema aponta a norma oficial, os equipamentos envolvidos, manuais de fabricantes e casos reais.</p>'+'<div class="hero-actions"><a class="btn btn-primary" href="#/cursos">Ver cursos'+svgIcon('chev',{size:16})+'</a><a class="btn btn-ghost" href="#/biblioteca">Biblioteca Técnica</a></div></div>'+'<div class="hero-stats">'+'<div class="stat"><strong>'+COURSES.length+'</strong><span>cursos ativos</span></div>'+'<div class="stat"><strong>'+Object.keys(NORMS).length+'</strong><span>normas rastreadas</span></div>'+'<div class="stat"><strong>'+VIDEOS.length+'</strong><span>vídeos técnicos</span></div>'+'</div></section>'+'<section class="section"><h2>Continue treinando</h2><div class="rail">'+rail+'</div></section>'+'<section class="section"><h2>Áreas técnicas</h2><div class="area-grid">'+areaCards+'</div></section>'+'<section class="section"><h2>Catálogo</h2><div class="course-grid">'+catalogo+'</div><a class="btn btn-ghost" href="#/cursos">Ver todos os cursos'+svgIcon('chev',{size:16})+'</a></section>';
+  return '<section class="hero"><div class="hero-text"><span class="eyebrow">Plataforma de Instrutores</span>'+'<h1>Formação técnica em combate a incêndio, sobrevivência e emergências</h1>'+'<p>Trilhas com rastreabilidade normativa completa: cada tema aponta a norma oficial, os equipamentos envolvidos, manuais de fabricantes e casos reais.</p>'+'<div class="hero-actions"><a class="btn btn-primary" href="#/cursos">Ver cursos'+svgIcon('chev',{size:16})+'</a><a class="btn btn-ghost" href="#/biblioteca">Biblioteca Técnica</a></div></div>'+'<div class="hero-stats">'+'<div class="stat"><strong class="stat-num" data-count="'+COURSES.length+'">0</strong><span>cursos ativos</span></div>'+'<div class="stat"><strong class="stat-num" data-count="'+Object.keys(NORMS).length+'">0</strong><span>normas rastreadas</span></div>'+'<div class="stat"><strong class="stat-num" data-count="'+VIDEOS.length+'">0</strong><span>vídeos técnicos</span></div>'+'</div></section>'+'<section class="section"><h2>Continue treinando</h2><div class="rail">'+rail+'</div></section>'+'<section class="section"><h2>Áreas técnicas</h2><div class="area-grid">'+areaCards+'</div></section>'+'<section class="section"><h2>Catálogo</h2><div class="course-grid">'+catalogo+'</div><a class="btn btn-ghost" href="#/cursos">Ver todos os cursos'+svgIcon('chev',{size:16})+'</a></section>';
 }
 
 var FILT = 'todas';
@@ -1023,7 +1023,7 @@ function courseCard(c){
   var tag = STATE.edit ? 'div' : 'a';
   var hrefAttr = STATE.edit ? '' : ' href="#/cursos/'+c.id+'"';
   var openBtn = STATE.edit ? '<a class="chip card-open" href="#/cursos/'+c.id+'">Abrir curso '+svgIcon('chev',{size:10})+'</a>' : '';
-  return '<'+tag+' class="course-card"'+hrefAttr+'>'+'<div class="course-card-img" style="background-image:url('+h(img.url)+')"><span class="chip">'+h(c.sigla)+'</span>'+bgEditBtn('courses.'+c.id+'.img')+'</div>'+'<div class="course-card-body"><h3>'+editableText('courses.'+c.id+'.nome', c.nome)+'</h3><p>'+editableText('courses.'+c.id+'.desc', c.desc)+'</p>'+'<div class="course-card-foot">'+statusChip(c.status)+'<span>'+c.carga+' · '+c.modulos+' módulos</span></div>'+openBtn+'</div></'+tag+'>';
+  return '<'+tag+' class="course-card" data-aos="fade-up"'+hrefAttr+'>'+'<div class="course-card-img" style="background-image:url('+h(img.url)+')"><span class="chip">'+h(c.sigla)+'</span>'+bgEditBtn('courses.'+c.id+'.img')+'</div>'+'<div class="course-card-body"><h3>'+editableText('courses.'+c.id+'.nome', c.nome)+'</h3><p>'+editableText('courses.'+c.id+'.desc', c.desc)+'</p>'+'<div class="course-card-foot">'+statusChip(c.status)+'<span>'+c.carga+' · '+c.modulos+' módulos</span></div>'+openBtn+'</div></'+tag+'>';
 }
 function pCursos(){
   var areas = ['todas'].concat(Object.keys(areaNamesMap()));
@@ -1238,6 +1238,21 @@ function render(){
   else content = pInicio();
   document.getElementById('app').innerHTML = topbar()+'<main class="main">'+content+'</main>'+mnav()+foot();
   window.scrollTo(0,0);
+  initMotionEnhancements();
+}
+
+function initMotionEnhancements(){
+  try{
+    if (window.AOS){ AOS.init({duration:500,once:true,offset:40}); AOS.refreshHard(); }
+  }catch(e){}
+  try{
+    document.querySelectorAll('.stat-num[data-count]').forEach(function(el){
+      var target = parseInt(el.getAttribute('data-count'),10)||0;
+      if (window.countUp && window.countUp.CountUp){
+        new window.countUp.CountUp(el, target, {duration:1.6}).start();
+      } else { el.textContent = target; }
+    });
+  }catch(e){}
 }
 
 STATE.route = parseRoute();
