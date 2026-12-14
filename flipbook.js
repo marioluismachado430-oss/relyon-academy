@@ -1,4 +1,4 @@
-/* RelyOn Academy · diagramação do flipbook (livro virtual)
+/* Academia do Fogo · diagramação do flipbook (livro virtual)
    - normaliza o conteúdo (espaços vazios, imagens com largura fixa, marcações de markdown coladas no texto)
    - pagina MEDINDO o texto no tamanho real da página: nada ultrapassa a área da página
    - recalcula ao mudar o tamanho da tela (computador, tablet, celular, giro do aparelho)

@@ -1,4 +1,4 @@
-# RelyOn Academy — contexto do projeto
+# Academia do Fogo — contexto do projeto
 
 SPA estática vanilla JS (sem framework), hash-router, tudo renderizado via `render()` e funções de template por concatenação de string.
 
