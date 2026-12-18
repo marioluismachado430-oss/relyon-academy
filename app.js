@@ -482,11 +482,20 @@ function removeListItem(path, idx){
   setEditPath(path, arr);
   render();
 }
-function listSectionHtml(path, icon, addLabel, showAdd){
+function socialEmbedSrc(url){
+  if (!url) return null;
+  var ig = url.match(/instagram\.com\/(reel|p|tv)\/([^/?#]+)/i);
+  if (ig) return 'https://www.instagram.com/'+ig[1]+'/'+ig[2]+'/embed';
+  if (/(^|\.)facebook\.com|fb\.watch/i.test(url)) return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(url)+'&show_text=false';
+  return null;
+}
+function listSectionHtml(path, icon, addLabel, showAdd, embeddable){
   if (showAdd===undefined) showAdd = true;
   var arr = ed(path, []) || [];
   var rows = arr.map(function(it, idx){
-    return '<a class="media-row" href="'+h(it.url)+'" target="_blank" rel="noopener">'+svgIcon(icon,{size:16})+'<span>'+h(it.titulo||it.url)+'</span>'+svgIcon('chev',{size:13})+'</a>'+(STATE.edit?('<button class="edit-inline-btn" onclick="event.preventDefault();editListItem(\''+path+'\','+idx+')">'+svgIcon('edit',{size:12})+'</button><button class="edit-inline-btn" onclick="event.preventDefault();removeListItem(\''+path+'\','+idx+')">'+svgIcon('close',{size:12})+'</button>'):'');
+    var embedSrc = embeddable ? socialEmbedSrc(it.url) : null;
+    var embedHtml = embedSrc ? '<div class="lesson-media lesson-media-embed"><iframe src="'+h(embedSrc)+'" loading="lazy" allowfullscreen frameborder="0"></iframe></div>' : '';
+    return embedHtml+'<a class="media-row" href="'+h(it.url)+'" target="_blank" rel="noopener">'+svgIcon(icon,{size:16})+'<span>'+h(it.titulo||it.url)+'</span>'+svgIcon('chev',{size:13})+'</a>'+(STATE.edit?('<button class="edit-inline-btn" onclick="event.preventDefault();editListItem(\''+path+'\','+idx+')">'+svgIcon('edit',{size:12})+'</button><button class="edit-inline-btn" onclick="event.preventDefault();removeListItem(\''+path+'\','+idx+')">'+svgIcon('close',{size:12})+'</button>'):'');
   }).join('');
   var addBtn = (showAdd && STATE.edit) ? ('<button class="add-media-btn" onclick="addListItem(\''+path+'\')">'+svgIcon('edit',{size:14})+' '+addLabel+'</button>') : '';
   return rows + addBtn;
@@ -1120,7 +1129,7 @@ function lessonMediaHtml(path, a){
   else if (media.type==='video' && media.url){ rows += '<a class="media-row media-uso" href="'+h(media.url)+'" target="_blank" rel="noopener">'+svgIcon('video',{size:16})+'<span>'+h(media.alt||'Assistir vídeo')+'</span>'+svgIcon('chev',{size:13})+'</a>'; if (STATE.edit) rows += '<button class="edit-inline-btn" onclick="event.preventDefault();editMediaLinkPrompt(\''+path+'\')">'+svgIcon('edit',{size:12})+'</button>'; }
   if (vu && vu.url){ rows += '<a class="media-row media-uso" href="'+h(vu.url)+'" target="_blank" rel="noopener">'+svgIcon('video',{size:16})+'<span><strong>Vídeo de utilização do equipamento</strong><br>'+h(vu.titulo)+'</span>'+svgIcon('chev',{size:13})+'</a>'+(STATE.edit ? '<button class="edit-inline-btn" onclick="event.preventDefault();editVideoUsoPrompt(\''+path+'\')">'+svgIcon('edit',{size:12})+'</button>' : ''); }
   var videosArr = ed(path+'.videos', []); var linksArr = ed(path+'.links', []); var slidesArr = ed(path+'.slides', []);
-  if (videosArr.length || STATE.edit){ rows += '<div class="lesson-list-group"><div class="lesson-list-h">'+svgIcon('video',{size:14})+'Vídeos</div>'+listSectionHtml(path+'.videos','video','Adicionar vídeo', true)+'</div>'; }
+  if (videosArr.length || STATE.edit){ rows += '<div class="lesson-list-group"><div class="lesson-list-h">'+svgIcon('video',{size:14})+'Vídeos</div>'+listSectionHtml(path+'.videos','video','Adicionar vídeo', true, true)+'</div>'; }
   if (linksArr.length || STATE.edit){ rows += '<div class="lesson-list-group"><div class="lesson-list-h">'+svgIcon('news',{size:14})+'Reportagens e links</div>'+listSectionHtml(path+'.links','news','Adicionar reportagem/link', true)+'</div>'; }
   if (slidesArr.length || STATE.edit){ rows += '<div class="lesson-list-group"><div class="lesson-list-h">'+svgIcon('doc',{size:14})+'Slides</div>'+slidesSectionHtml(path+'.slides', true)+'</div>'; }
   if (STATE.edit) rows += '<button class="add-media-btn btn-block" onclick="openAttachMenu(\''+path+'\')">'+svgIcon('edit',{size:14})+' Anexar imagem, PDF, vídeo, link ou slides</button>';
